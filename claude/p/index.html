@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Previne POA — monitoramento climático (ODS 13)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b6b4f">
+<link rel="manifest" href="manifest.json">
+<style>
+:root{--bg:#f4f6f3;--card:#fff;--tx:#17211b;--mut:#56625a;--bd:#dde2da;--ac:#0b6b4f;--acx:#fff;
+--n1:#7a5c00;--n1b:#fff3c4;--n2:#9a4400;--n2b:#ffe3cb;--n3:#a3151b;--n3b:#fddcdd}
+@media (prefers-color-scheme:dark){:root{--bg:#101612;--card:#19211c;--tx:#eef3ee;--mut:#a3afa6;--bd:#2a342d;--ac:#4fd1a1;--acx:#08150f;
+--n1:#f2cf5b;--n1b:#34290a;--n2:#ffb070;--n2b:#3a2210;--n3:#ff9a9e;--n3b:#3d1416}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+body.big{font-size:19px}
+header{background:#0b3d2e;color:#fff;padding:14px 16px}
+header div{max-width:960px;margin:auto;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+h1{margin:0;font-size:1.35rem}header small{opacity:.85;display:block}
+main{max-width:960px;margin:auto;padding:14px;display:grid;gap:14px;grid-template-columns:1fr}
+@media(min-width:860px){main{grid-template-columns:2fr 1fr}}
+button,select,input{font:inherit}
+button{border:1px solid var(--ac);background:var(--ac);color:var(--acx);padding:8px 13px;border-radius:10px;cursor:pointer;font-weight:600}
+button.g{background:transparent;color:var(--ac)}header button{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.4);color:#fff}
+input,select{padding:8px 10px;border:1px solid var(--bd);border-radius:10px;background:var(--card);color:var(--tx);max-width:100%}
+.box{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px}
+.bar{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.st{font-size:.88rem;color:var(--mut)}.st b{color:var(--tx)}
+.warn{border-color:var(--n2);color:var(--n2)}
+.card{background:var(--card);border:1px solid var(--bd);border-left:8px solid;border-radius:12px;padding:14px;margin-bottom:12px}
+.n1{border-left-color:var(--n1)}.n2{border-left-color:var(--n2)}.n3{border-left-color:var(--n3)}
+.tag{display:inline-block;font-size:.78rem;font-weight:700;padding:2px 9px;border-radius:99px}
+.n1 .tag{background:var(--n1b);color:var(--n1)}.n2 .tag{background:var(--n2b);color:var(--n2)}.n3 .tag{background:var(--n3b);color:var(--n3)}
+.card h2{margin:.5rem 0 .2rem;font-size:1.15rem}.when{color:var(--mut);font-size:.9rem;margin:0 0 8px}
+.card ul,.box ul{margin:.3rem 0 .6rem 1.1rem;padding:0}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.empty{text-align:center;padding:26px 12px;border:1px dashed var(--bd);border-radius:12px;color:var(--mut)}
+.sos{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sos a{display:block;text-align:center;padding:10px 4px;border:1px solid var(--bd);border-radius:10px;text-decoration:none;color:var(--tx);font-size:.8rem}
+.sos a b{display:block;font-size:1.5rem;color:var(--n3)}
+h3{margin:.1rem 0 .5rem;font-size:1rem}
+label.ck{display:flex;gap:8px;align-items:flex-start;margin:4px 0;font-size:.92rem}
+.viz{display:flex;justify-content:space-between;gap:6px;align-items:center;border-top:1px solid var(--bd);padding:6px 0;font-size:.9rem}
+a{color:var(--ac)}footer{max-width:960px;margin:auto;padding:0 14px 20px;color:var(--mut);font-size:.8rem}
+#chat{max-height:320px;overflow:auto;display:grid;gap:8px;margin:8px 0}
+.b{padding:9px 12px;border-radius:12px;white-space:pre-wrap;font-size:.93rem;max-width:92%}
+.b.u{background:var(--ac);color:var(--acx);justify-self:end}.b.a{background:var(--bd);justify-self:start}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips button{font-size:.8rem;padding:5px 10px}
+.lvl{background:var(--bg);border-radius:8px;padding:8px 10px;font-size:.92rem}
+.note{grid-column:1/-1;font-size:.88rem;color:var(--mut);margin:0}
+#toasts{position:fixed;right:10px;top:10px;display:grid;gap:8px;max-width:340px;z-index:9}
+.toast{background:var(--n3);color:#fff;padding:10px 12px;border-radius:10px;font-size:.9rem;box-shadow:0 4px 14px #0005}
+</style>
+</head>
+<body>
+<div id="toasts" role="status" aria-live="polite"></div>
+<header><div>
+<h1>🌧️ Previne POA <small>Monitoramento climático preventivo · ODS 13 da ONU</small></h1>
+<span><button id="bn">🔔 Ativar notificações</button> <button id="bf" title="Aumentar letra">A+</button> <button id="bi" hidden>📲 Instalar</button></span>
+</div></header>
+<main>
+<section class="bar box">
+<span class="st" id="src">Carregando…</span>
+<span class="row" style="margin:0">
+<select id="mun" aria-label="Município monitorado"></select>
+<select id="scope" aria-label="Escopo"><option value="mun">Só este município</option><option value="rs">Todo o RS</option></select>
+<label class="st"><input type="checkbox" id="exp"> expirados</label>
+<button id="br" class="g">Atualizar (<span id="cd">5:00</span>)</button>
+</span></section>
+
+<section>
+<p class="note" style="margin-bottom:10px">💡 Avisos <b>amarelos, laranjas e vermelhos</b> do INMET não disparam sozinhos o alarme da Defesa Civil no celular. Ative as notificações.</p>
+<div id="list"></div>
+<div class="box" style="margin-bottom:12px"><h3>🌊 Onde pode alagar (próximas 48 h)</h3><div id="areas" class="st">Calculando…</div><p class="st">Estimativa do app (chuva prevista pela Open-Meteo + aviso do INMET), não é aviso oficial.</p></div>
+</section>
+
+<aside style="display:grid;gap:14px;align-content:start">
+<div class="box"><h3>📞 Emergência</h3>
+<div class="sos"><a href="tel:199"><b>199</b>Defesa Civil</a><a href="tel:193"><b>193</b>Bombeiros</a><a href="tel:192"><b>192</b>SAMU</a><a href="tel:156"><b>156</b>Prefeitura (drenagem)</a></div></div>
+
+<div class="box"><h3>🤝 Rede de vizinhos</h3>
+<p class="st" style="margin:0 0 6px">Cadastre pessoas para avisar por WhatsApp. Os dados ficam só neste aparelho.</p>
+<div class="row" style="margin:0"><input id="vn" placeholder="Nome" size="10"><input id="vt" placeholder="DDD+número" inputmode="tel" size="12"><button id="va">+</button></div>
+<div id="vl"></div>
+<hr style="border:0;border-top:1px solid var(--bd)">
+<b style="font-size:.9rem">🌊 Avisar alagamento</b>
+<div class="row"><input id="vloc" placeholder="Rua / ponto" size="16"><button id="vf" class="g">WhatsApp</button></div></div>
+
+<div class="box"><h3>🎒 Meu plano de segurança</h3><div id="ck"></div></div>
+
+<div class="box"><h3>🌍 ODS 13</h3><p class="st" style="margin:0">A Restinga enfrenta problemas históricos de drenagem. Antecipar avisos do INMET amplia o tempo de resposta e fortalece a resiliência da comunidade (meta 13.1).
+<br><button id="demo" class="g" style="margin-top:8px">Simular alerta (demo)</button> <button id="rs" class="g">Limpar histórico</button></p></div>
+</aside>
+</main>
+<footer>Fonte: INMET via radarmeteorologico.com.br. Não substitui os canais oficiais da Defesa Civil.</footer>
+
+<script src="alagamentos.js"></script>
+<script>
+const CFG={API:"https://radarmeteorologico.com.br/api/v1/alertas?uf=RS",
+ PROXY:"", /* URL do seu proxy-worker.js, ex.: https://alertas.seusite.workers.dev */
+ EVERY:5*60,
+ NTFY:"", /* mesmo tópico do worker, ex.: previne-poa-x7k2 */
+};
+const MUN={"4314902": "Porto Alegre", "4323002": "Viamão", "4300604": "Alvorada", "4304606": "Canoas", "4309308": "Guaíba", "4306767": "Eldorado do Sul", "4309209": "Gravataí", "4303103": "Cachoeirinha", "4313409": "Novo Hamburgo", "4318705": "São Leopoldo"};
+const SNAP={"atualizado_em": "2026-12-08T14:23:22.180Z", "alertas": [{"id": 56629, "evento": "Tempestade", "severidade": "Perigo", "nivel": 2, "inicio": "2026-12-09 00:00", "fim": "2026-12-09 23:59", "estados": ["PR", "SC", "RS", "MS"], "riscos": ["Chuva entre 30 e 60 mm/h ou 50 e 100 mm/dia, ventos intensos (60-100 km/h), e queda de granizo. Risco de corte de energia elétrica, estragos em plantações,  queda de árvores e de alagamentos."], "instrucoes": ["Em caso de rajadas de vento: (não se abrigue debaixo de árvores, pois há risco de queda e descargas elétricas e não estacione veículos próximos a torres de transmissão e placas de propaganda).", "Se possível, desligue aparelhos elétricos e quadro geral de energia.", "Obtenha mais informações junto à Defesa Civil (telefone 199) e ao Corpo de Bombeiros (telefone 193)."], "url": "https://radarmeteorologico.com.br/alertas/pr/tempestade-56629", "geocodes": [4300604, 4303103, 4304606, 4306767, 4309209, 4309308, 4313409, 4314902, 4318705, 4323002]}, {"id": 56637, "evento": "Tempestade", "severidade": "Perigo Potencial", "nivel": 1, "inicio": "2026-12-09 00:00", "fim": "2026-12-09 23:59", "estados": ["PR", "SC", "RS", "SP", "MS", "MG", "MT", "RJ", "GO"], "riscos": ["Chuva entre 20 e 30 mm/h ou até 50 mm/dia, ventos intensos (40-60 km/h), e queda de granizo. Baixo risco de corte de energia elétrica, estragos em plantações, queda de galhos de árvores e de alagamentos."], "instrucoes": ["Em caso de rajadas de vento: (não se abrigue debaixo de árvores, pois há leve risco de queda e descargas elétricas e não estacione veículos próximos a torres de transmissão e placas de propaganda).", "Evite usar aparelhos eletrônicos ligados à tomada.", "Obtenha mais informações junto à Defesa Civil (telefone 199) e ao Corpo de Bombeiros (telefone 193)."], "url": "https://radarmeteorologico.com.br/alertas/pr/tempestade-56637", "geocodes": [4300604, 4303103, 4304606, 4306767, 4309209, 4309308, 4313409, 4314902, 4318705, 4323002]}, {"id": 56639, "evento": "Ventos Costeiros", "severidade": "Perigo Potencial", "nivel": 1, "inicio": "2026-12-10 00:00", "fim": "2026-12-10 23:59", "estados": ["SC", "RS"], "riscos": ["Intensificação dos ventos nas regiões litorâneas, movimentando dunas de areia sobre construções na orla."], "instrucoes": ["Contate a Defesa Civil (telefone: 199)."], "url": "https://radarmeteorologico.com.br/alertas/sc/ventos-costeiros-56639", "geocodes": [4300604, 4303103, 4304606, 4306767, 4309209, 4309308, 4313409, 4314902, 4323002]}, {"id": 56640, "evento": "Tempestade", "severidade": "Perigo Potencial", "nivel": 1, "inicio": "2026-12-10 00:00", "fim": "2026-12-10 23:59", "estados": ["PR", "SC", "SP", "MS", "MG", "RS"], "riscos": ["Chuva entre 20 e 30 mm/h ou até 50 mm/dia, ventos intensos (40-60 km/h), e queda de granizo. Baixo risco de corte de energia elétrica, estragos em plantações, queda de galhos de árvores e de alagamentos."], "instrucoes": ["Em caso de rajadas de vento: (não se abrigue debaixo de árvores, pois há leve risco de queda e descargas elétricas e não estacione veículos próximos a torres de transmissão e placas de propaganda).", "Evite usar aparelhos eletrônicos ligados à tomada.", "Obtenha mais informações junto à Defesa Civil (telefone 199) e ao Corpo de Bombeiros (telefone 193)."], "url": "https://radarmeteorologico.com.br/alertas/pr/tempestade-56640", "geocodes": []}, {"id": 56642, "evento": "Tempestade", "severidade": "Perigo Potencial", "nivel": 1, "inicio": "2026-12-11 00:00", "fim": "2026-12-11 23:59", "estados": ["PR", "SC", "SP", "MG", "RS", "MS", "RJ", "GO"], "riscos": ["Chuva entre 20 e 30 mm/h ou até 50 mm/dia, ventos intensos (40-60 km/h), e queda de granizo. Baixo risco de corte de energia elétrica, estragos em plantações, queda de galhos de árvores e de alagamentos."], "instrucoes": ["Em caso de rajadas de vento: (não se abrigue debaixo de árvores, pois há leve risco de queda e descargas elétricas e não estacione veículos próximos a torres de transmissão e placas de propaganda).", "Evite usar aparelhos eletrônicos ligados à tomada.", "Obtenha mais informações junto à Defesa Civil (telefone 199) e ao Corpo de Bombeiros (telefone 193)."], "url": "https://radarmeteorologico.com.br/alertas/pr/tempestade-56642", "geocodes": [4300604, 4303103, 4304606, 4306767, 4309209, 4309308, 4313409, 4314902, 4318705, 4323002]}]};
+const G={1:"🟡 Fique atento e se prepare: carregue o celular, guarde documentos e objetos em local alto e não deixe o carro em rua que alaga.",
+ 2:"🟠 Aja agora: proteja documentos e eletrodomésticos, avise os vizinhos (idosos primeiro), evite sair sem necessidade e tenha uma rota de saída definida.",
+ 3:"🔴 Risco extremo: siga as orientações da Defesa Civil e procure um local seguro."};
+const LV={1:"Perigo Potencial",2:"Perigo",3:"Grande Perigo"};
+const CHECK=["Documentos e remédios em saco plástico, em local alto","Lanterna, pilhas e carregador portátil carregado","Água e comida para 24 h","Ponto de encontro combinado com a família","Números 199 e 193 salvos no celular","Rota de saída conhecida (evite arroios e ruas alagáveis)"];
+const $=id=>document.getElementById(id);
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let S={alertas:[],demo:[],src:"",t:null,left:CFG.EVERY,reg:null};
+
+function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function D(s){s=String(s);return new Date(/[zZ]|[+-]\d\d:?\d\d$/.test(s)?s:s.replace(" ","T")+"-03:00")}
+function fmt(d){return d.toLocaleString("pt-BR",{weekday:"short",day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})}
+function toast(m){const t=el("div","toast",m);$("toasts").append(t);setTimeout(()=>t.remove(),7000)}
+
+function norm(r){
+  const s=(r.severidade||"").toLowerCase();
+  let n=r.nivel||(/grande/.test(s)?3:/potencial/.test(s)?1:2);
+  const arr=x=>Array.isArray(x)?x:(x?[x]:[]);
+  return{id:String(r.id),evento:r.evento||"Alerta",severidade:r.severidade||LV[n],nivel:n,ini:D(r.inicio),fim:D(r.fim),
+   estados:r.estados||["RS"],geo:(r.geocodes||r.codigos_ibge||[]).map(Number),nomes:arr(r.municipios),
+   riscos:arr(r.riscos),instr:arr(r.instrucoes),url:r.url,demo:!!r.demo}
+}
+function rel(a){const n=Date.now();if(n>a.fim)return null;if(n<a.ini){const h=Math.round((a.ini-n)/36e5);return h>=24?`Começa em ${Math.round(h/24)} dia(s)`:`Começa em ${Math.max(h,1)} h`}return"Em vigor agora"}
+function applies(a){
+  if($("scope").value==="rs")return a.estados.includes("RS");
+  const c=Number($("mun").value);
+  return a.geo.includes(c)||a.nomes.includes(MUN[c]);
+}
+function view(){
+  const ex=$("exp").checked;
+  return[...S.demo,...S.alertas].filter(applies).filter(a=>ex||rel(a)!==null).sort((a,b)=>b.nivel-a.nivel||a.ini-b.ini)
+}
+
+async function tryFetch(u){
+  const c=new AbortController(),t=setTimeout(()=>c.abort(),8000);
+  try{const r=await fetch(u,{cache:"no-store",signal:c.signal});if(!r.ok)throw 0;const d=await r.json();if(!Array.isArray(d.alertas))throw 0;return d}finally{clearTimeout(t)}
+}
+function slim(d){ // guarda só o necessário (códigos dos municípios monitorados) para o cache offline
+  const ks=Object.keys(MUN).map(Number);
+  return{atualizado_em:d.atualizado_em,alertas:d.alertas.map(a=>({...a,geocodes:(a.geocodes||a.codigos_ibge||[]).filter(c=>ks.includes(Number(c)))}))}
+}
+async function load(manual){
+  let d,src;
+  try{d=await tryFetch(CFG.API);src="🟢 Ao vivo (API)"}
+  catch(e){
+    try{if(!CFG.PROXY)throw 0;d=await tryFetch(CFG.PROXY);src="🟢 Ao vivo (via proxy)"}
+    catch(e2){
+      const c=ls.get("cache",null);
+      if(c){d=c.data;src="🟠 Sem conexão com a API — cache de "+new Date(c.at).toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"})}
+      else{d=SNAP;src="🟠 Sem conexão com a API — arquivo de contingência"}
+    }
+  }
+  if(src.startsWith("🟢"))ls.set("cache",{at:Date.now(),data:slim(d)});
+  S.alertas=d.alertas.map(norm);S.src=src;S.t=d.atualizado_em;S.left=CFG.EVERY;
+  detect(src.startsWith("🟢"));render();atualizaAreas(src.startsWith("🟢"));
+  if(manual)toast("Atualizado.");
+}
+function detect(live){
+  if(!live)return;
+  const seen=ls.get("seen",[]),rem=ls.get("rem",[]),v=view();
+  const novos=v.filter(a=>!seen.includes(a.id+":"+a.nivel));
+  if(novos.length)ls.set("seen",[...new Set([...seen,...novos.map(a=>a.id+":"+a.nivel)])]);
+  if(novos.length)push(novos.sort((a,b)=>b.nivel-a.nivel)[0],novos.length);
+  // lembrete de antecedência: avisa quando falta até 6 h para começar
+  const l=v.filter(a=>{const h=(a.ini-Date.now())/36e5;return h>0&&h<=6&&!rem.includes(a.id)});
+  if(l.length){ls.set("rem",[...rem,...l.map(a=>a.id)]);const a=l[0];
+    ping(`Daqui a ${Math.max(1,Math.round((a.ini-Date.now())/36e5))} h: ${a.evento} (${LV[a.nivel]||a.severidade})`,"Prepare-se: guarde objetos em local alto e carregue o celular.","rem"+a.id)}
+}
+async function ping(tt,b,tag){
+  toast("⚠️ "+tt);
+  try{if(Notification.permission==="granted"){S.reg?S.reg.showNotification(tt,{body:b,tag}):new Notification(tt,{body:b})}}catch(e){}
+}
+function push(a,n){ping(`${a.severidade}: ${a.evento} — ${MUN[$("mun").value]||"RS"}`,`${fmt(a.ini)} até ${fmt(a.fim)}`+(n>1?` (+${n-1} alertas)`:""),a.id)}
+function wa(txt,tel){return`https://wa.me/${tel?"55"+tel.replace(/\D/g,""):""}?text=`+encodeURIComponent(txt)}
+function msg(a){return`⚠️ ALERTA (${MUN[$("mun").value]||"RS"})\n${a.evento} — ${a.severidade}\n${fmt(a.ini)} até ${fmt(a.fim)}\n${a.riscos[0]||""}\nDefesa Civil: 199 · Bombeiros: 193`}
+
+let PREV=null,RISCO=[];
+function alertaChuva(){const lim=Date.now()+48*36e5;
+  return Math.max(0,...[...S.demo,...S.alertas].filter(a=>a.geo.includes(4314902)&&a.fim>Date.now()&&a.ini<lim&&/chuva|tempestade|alagamento/i.test(a.evento)).map(a=>a.nivel))}
+function renderAreas(){
+  const al=alertaChuva();
+  RISCO=AREAS.map((x,i)=>{const p=PREV&&PREV[i];return{...x,p,nv:nivelRisco(p,al)}}).sort((a,b)=>b.nv-a.nv||(b.p?.d||0)-(a.p?.d||0));
+  const B=$("areas");B.replaceChildren();
+  if(!PREV)B.append(el("p",null,"⚠️ Sem previsão de chuva agora; considerando só os avisos do INMET."));
+  RISCO.forEach(x=>B.append(el("div","viz",`${x.n}: ${COR[x.nv]}${x.p?` (${Math.round(x.p.d)} mm/24 h)`:""} · ${x.h}`)));
+  if(CFG.NTFY)[...B.querySelectorAll(".viz")].forEach((d,i)=>{const l=el("a",null,"🔔 avisar-me");l.href="https://ntfy.sh/"+CFG.NTFY+"-"+RISCO[i].n.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/ /g,"-");l.target="_blank";d.append(l)});
+}
+async function atualizaAreas(avisar){
+  try{PREV=await previsao()}catch(e){PREV=null}
+  renderAreas();
+  const alto=RISCO.filter(x=>x.nv>=2),k=new Date().toDateString()+":"+(alto[0]?.nv||0);
+  if(avisar&&alto.length&&ls.get("risco","")!==k){ls.set("risco",k);
+    ping("🌊 Risco de alagamento nas próximas 48 h",alto.slice(0,5).map(x=>x.n).join(", "),"risco")}
+}
+function render(){
+  $("src").replaceChildren(el("b",null,S.src),document.createTextNode(" · INMET "+(S.t?new Date(S.t).toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"}):"")));
+  $("src").className="st"+(S.src.startsWith("🟠")?" warn":"");
+  const L=$("list");L.replaceChildren();const v=view();
+  if(!v.length){const e=el("div","empty");e.append(el("b",null,"✅ Nenhum alerta ativo"),el("div",null,"Continuamos monitorando a cada 5 minutos."));L.append(e)}
+  v.forEach(a=>{
+    const r=rel(a),c=el("article","card n"+a.nivel);
+    c.append(el("span","tag",`${LV[a.nivel]||a.severidade} · ${r||"Expirado"}${a.demo?" · DEMO":""}`),el("h2",null,a.evento),el("p","when",`${fmt(a.ini)} → ${fmt(a.fim)}`));
+    a.riscos.forEach(x=>c.append(el("p",null,x)));
+    if(G[a.nivel])c.append(el("p","lvl",G[a.nivel]));
+    if(a.instr.length){c.append(el("b",null,"O que fazer:"));const u=el("ul");a.instr.forEach(i=>u.append(el("li",null,i)));c.append(u)}
+    const row=el("div","row"),b=el("a",null,"Compartilhar no WhatsApp");b.href=wa(msg(a));b.target="_blank";b.rel="noopener";
+    const bb=el("button",null,"💬 Compartilhar");bb.onclick=()=>window.open(b.href,"_blank","noopener");row.append(bb);
+    if(a.url){const l=el("a",null,"Aviso original");l.href=a.url;l.target="_blank";l.rel="noopener";row.append(l)}
+    c.append(row);L.append(c)
+  });
+  renderViz(v[0]);
+}
+function renderViz(top){
+  const V=ls.get("viz",[]),box=$("vl");box.replaceChildren();
+  V.forEach((p,i)=>{
+    const r=el("div","viz");r.append(el("span",null,p.n));
+    const s=el("span","row");s.style.margin=0;
+    if(top){const a=el("a",null,"Avisar");a.href=wa(msg(top),p.t);a.target="_blank";a.rel="noopener";s.append(a)}
+    const x=el("button","g","✕");x.setAttribute("aria-label","Remover "+p.n);x.onclick=()=>{V.splice(i,1);ls.set("viz",V);renderViz(top)};s.append(x);r.append(s);box.append(r)
+  })
+}
+function renderCk(){
+  const done=ls.get("ck",[]),b=$("ck");b.replaceChildren();
+  CHECK.forEach((t,i)=>{const l=el("label","ck"),c=document.createElement("input");c.type="checkbox";c.checked=done.includes(i);
+    c.onchange=()=>{const d=new Set(ls.get("ck",[]));c.checked?d.add(i):d.delete(i);ls.set("ck",[...d])};l.append(c,el("span",null,t));b.append(l)})
+}
+
+// ---------- eventos ----------
+Object.entries(MUN).forEach(([k,v])=>{const o=el("option",null,v);o.value=k;$("mun").append(o)});
+$("mun").value=ls.get("mun","4314902");
+$("mun").onchange=()=>{ls.set("mun",$("mun").value);render()};
+$("scope").onchange=$("exp").onchange=render;
+$("br").onclick=()=>load(true);
+$("va").onclick=()=>{const n=$("vn").value.trim(),t=$("vt").value.replace(/\D/g,"");if(!n||t.length<10)return toast("Informe nome e DDD+número.");
+  const V=ls.get("viz",[]);V.push({n,t});ls.set("viz",V);$("vn").value=$("vt").value="";render()};
+$("vf").onclick=()=>{const l=$("vloc").value.trim();if(!l)return toast("Diga a rua ou o ponto.");
+  window.open(wa(`🌊 ALAGAMENTO em ${l} (Restinga). Evitem passar por aqui. Defesa Civil: 199 · Prefeitura: 156`),"_blank","noopener")};
+$("rs").onclick=()=>{ls.set("seen",null);try{localStorage.removeItem("seen")}catch(e){}toast("Histórico limpo.")};
+$("bf").onclick=()=>{document.body.classList.toggle("big");ls.set("big",document.body.classList.contains("big"))};
+$("bn").onclick=async()=>{try{const p=await Notification.requestPermission();$("bn").textContent=p==="granted"?"🔔 Notificações ativas":"🔕 Permissão negada"}catch(e){$("bn").textContent="Indisponível neste navegador"}};
+$("demo").onclick=()=>{const n=Date.now();const a=norm({id:"DEMO"+(n%10000),evento:"Tempestade com risco de alagamento",severidade:"Perigo",nivel:2,
+  inicio:new Date(n+3*36e5).toISOString(),fim:new Date(n+8*36e5).toISOString(),geocodes:[Number($("mun").value)],
+  riscos:["Chuva entre 30 e 60 mm/h ou 50 e 100 mm/dia, ventos intensos (60-100 km/h) e granizo. Risco de queda de árvores, corte de energia e alagamentos."],
+  instrucoes:["Evite atravessar ruas alagadas.","Desligue aparelhos elétricos.","Ligue 199 em caso de risco."],demo:true});
+  S.demo.unshift(a);push(a,1);render();renderAreas()};
+let ip;addEventListener("beforeinstallprompt",e=>{e.preventDefault();ip=e;$("bi").hidden=false});
+$("bi").onclick=async()=>{if(ip){ip.prompt();ip=null;$("bi").hidden=true}};
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&S.left<CFG.EVERY-60)load(false)});
+setInterval(()=>{S.left--;if(S.left<=0)return load(false);$("cd").textContent=Math.floor(S.left/60)+":"+String(S.left%60).padStart(2,"0")},1000);
+if(ls.get("big",false))document.body.classList.add("big");
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").then(r=>S.reg=r).catch(()=>{});
+
+fetch("dados.json").then(r=>r.json()).then(L=>{AREAS.splice(0,AREAS.length,...L);PREV=null;atualizaAreas(false)}).catch(()=>{});
+renderCk();load(false);
+</script>
+</body>
+</html>
