@@ -5,6 +5,7 @@ from datetime import datetime, timedelta, timezone
 TZ=timezone(timedelta(hours=-3))
 PREFIXO=os.getenv("NTFY_PREFIXO","")  # ex.: previne-poa-x7k2
 OLLAMA="http://localhost:11434/api/generate"
+DEFESA_CIVIL_API = "https://redehidrometeorologica.defesacivil.rs.gov.br/graphql"
 BUSCAS=["alagamento Porto Alegre","alagamento bairro Porto Alegre chuva","inundação arroio Porto Alegre",
  "área de risco enchente Porto Alegre","Dmae alagamento Porto Alegre","Defesa Civil Porto Alegre alagamento"]
 BAIRROS="""Sarandi|Humaitá|Farrapos|Navegantes|São Geraldo|Floresta|Anchieta|São João|Santa Maria Goretti|Jardim Leopoldina|Rubem Berta|Passo das Pedras|Centro Histórico|Cidade Baixa|Menino Deus|Praia de Belas|Azenha|Santana|Partenon|Lomba do Pinheiro|Cristal|Cavalhada|Vila Nova|Ipanema|Guarujá|Serraria|Ponta Grossa|Belém Novo|Lami|Restinga|Hípica|Arquipélago""".split("|")
